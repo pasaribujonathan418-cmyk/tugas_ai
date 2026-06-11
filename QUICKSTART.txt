@@ -1,0 +1,57 @@
+STUNTGUARD AI - QUICK START GUIDE
+==================================
+
+1. INSTALL DEPENDENCIES
+   cd C:\Users\LENOVO\documents\tugas_ai
+   pip install -r requirements.txt
+
+2. TRAIN THE MODEL (First time only)
+   python model.py
+
+   This will:
+   - Load real data from: C:\Users\LENOVO\Downloads\Project AI V1\data_balita.csv
+   - Train Decision Tree classifier
+   - Save model to: model.pkl
+   - Display performance metrics
+
+3. RUN THE APPLICATION
+   uvicorn main:app --reload
+
+   Server will start at: http://localhost:8000
+
+4. OPEN IN BROWSER
+   http://localhost:8000/static/index.html
+
+5. TEST WITH SAMPLE DATA
+   - Click upload zone or select sample_input.csv
+   - Click "Process Data"
+   - View results dashboard
+
+FEATURES INCLUDED:
+✓ CSV upload with drag-and-drop
+✓ Automatic data validation
+✓ Decision Tree model with Gini impurity
+✓ Risk prediction (Low/Medium/High)
+✓ Interactive dashboard with charts
+✓ Feature importance visualization
+✓ Filterable & sortable results table
+✓ Export to CSV
+✓ Confidence scores
+✓ Dark theme UI
+✓ Real dataset integration
+
+API ENDPOINTS:
+- POST /predict          : Upload CSV and get predictions
+- GET /health            : Check server status
+- GET /model-info        : Get model metrics
+
+REQUIRED CSV COLUMNS:
+- nama_balita (string)
+- umur_bulan (0-60)
+- jenis_kelamin (L/P or M/F)
+- tinggi_cm (30-150)
+- berat_kg (2-50)
+- kecamatan (string)
+- wilayah (optional)
+
+For full documentation, see README.md

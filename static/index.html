@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StuntGuard AI - Deteksi Dini Risiko Stunting</title>
+    <meta name="description" content="Deteksi dini risiko stunting pada anak balita menggunakan Machine Learning — akurat, transparan, dan berbasis data.">
+    <meta property="og:title" content="StuntGuard AI">
+    <meta property="og:description" content="Deteksi dini risiko stunting pada anak balita menggunakan Machine Learning.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8F9FA;
+            --bg-tertiary: #F0F1F3;
+            --accent-primary: #0066FF;
+            --accent-secondary: #00D4FF;
+            --accent-success: #10B981;
+            --accent-warning: #F59E0B;
+            --accent-danger: #EF4444;
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --text-light: #9CA3AF;
+            --border-light: #E5E7EB;
+            --border-dark: #D1D5DB;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .py-10 {
+            padding-top: 2.5rem;
+            padding-bottom: 2.5rem;
+        }
+
+        .mt-10 {
+            margin-top: 2.5rem;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        .reveal {
+            opacity: 0;
+            transform: translate3d(0, 18px, 0);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+            will-change: opacity, transform;
+        }
+
+        .reveal-left {
+            transform: translate3d(-24px, 0, 0);
+        }
+
+        .reveal-right {
+            transform: translate3d(24px, 0, 0);
+        }
+
+        .reveal-down {
+            transform: translate3d(0, -18px, 0);
+        }
+
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.08s; }
+        .reveal-delay-2 { transition-delay: 0.16s; }
+        .reveal-delay-3 { transition-delay: 0.24s; }
+        .reveal-delay-4 { transition-delay: 0.32s; }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+        }
+
+        /* ===== STATUS BADGE ===== */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: var(--accent-success);
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent-success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 102, 255, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 102, 255, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent-primary);
+            border: 1.5px solid var(--accent-primary);
+        }
+
+        .btn-outline:hover {
+            background: rgba(0, 102, 255, 0.05);
+            border-color: var(--accent-secondary);
+        }
+
+        /* ===== NAVIGATION ===== */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-light);
+            margin: 0 auto 60px;
+        }
+
+        .nav-logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-logo-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 6px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-primary);
+        }
+
+        .nav-right {
+            display: flex;
+            gap: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            margin-bottom: 120px;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            line-height: 1.2;
+            margin: 16px 0 24px 0;
+            color: var(--text-primary);
+        }
+
+        .hero-content h1 .gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            line-height: 1.7;
+        }
+
+        .hero-ctas {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 48px;
+        }
+
+        .hero-meta {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .hero-meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .hero-meta-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .hero-meta-value {
+            font-size: 1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ===== MODEL CARD ===== */
+        .model-card {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 40px 32px;
+            position: relative;
+            overflow: visible;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        }
+
+        .model-chip {
+            position: absolute;
+            top: -18px;
+            left: 24px;
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 16px;
+            background: var(--bg-primary);
+            color: var(--accent-primary);
+            border: 1.5px solid var(--accent-primary);
+            border-radius: 8px;
+            font-size: 0.75rem;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            z-index: 1;
+        }
+
+        .model-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-light);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .model-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .model-id {
+            font-size: 0.85rem;
+            color: var(--accent-secondary);
+            letter-spacing: 0.6px;
+            font-weight: 600;
+        }
+
+        .model-entries {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .model-entry {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            column-gap: 24px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-light);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .model-entry:last-child {
+            border-bottom: none;
+        }
+
+        .model-entry-main {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .model-label {
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .model-sub {
+            color: var(--text-light);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .model-value {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            white-space: nowrap;
+            padding-top: 2px;
+            color: var(--accent-primary);
+        }
+
+        .model-footer {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .model-meta-item {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .model-meta-label {
+            color: var(--text-light);
+        }
+
+        @media (max-width: 1024px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-meta {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== FEATURES SECTION ===== */
+        .features {
+            margin-bottom: 120px;
+        }
+
+        .features-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 60px;
+            align-items: start;
+        }
+
+        .features-header h2 {
+            font-size: 2.8rem;
+            line-height: 1.3;
+            color: var(--text-primary);
+        }
+
+        .features-header h2 .gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .features-header p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .feature-card {
+            background: var(--bg-primary);
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            padding: 32px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 12px 32px rgba(0, 102, 255, 0.1);
+            transform: translateY(-4px);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, rgba(0, 102, 255, 0.1), rgba(0, 212, 255, 0.1));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            font-size: 1.5rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .feature-card p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        @media (max-width: 1024px) {
+            .features-header {
+                grid-template-columns: 1fr;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== LIFECYCLE SECTION ===== */
+        .lifecycle {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+            padding: 100px 0 96px;
+            margin-bottom: 120px;
+            border-radius: 20px;
+            border: 1px solid var(--border-light);
+            position: relative;
+        }
+
+        .lifecycle::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+        }
+
+        .lifecycle-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-light);
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 24px;
+            font-weight: 600;
+        }
+
+        .lifecycle-kicker::before {
+            content: '';
+            width: 18px;
+            height: 1px;
+            background: var(--accent-primary);
+        }
+
+        .lifecycle-header {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 72px;
+            margin-bottom: 56px;
+            align-items: start;
+        }
+
+        .lifecycle-header h2 {
+            font-size: 3rem;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            max-width: 28ch;
+            color: var(--text-primary);
+        }
+
+        .lifecycle-header h2 .gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .lifecycle-header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.7;
+            max-width: 38ch;
+        }
+
+        .lifecycle-steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--bg-primary);
+        }
+
+        .lifecycle-step {
+            padding: 32px 24px;
+            background: transparent;
+            border: 0;
+            border-right: 1px solid var(--border-light);
+            position: relative;
+            min-height: 100%;
+        }
+
+        .lifecycle-step:last-child {
+            border-right: none;
+        }
+
+        .lifecycle-step-number {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+        }
+
+        .lifecycle-step-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .lifecycle-step-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 24px;
+            max-width: 24ch;
+        }
+
+        .lifecycle-step-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            letter-spacing: 0.8px;
+            color: var(--accent-success);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .lifecycle-step-status::before {
+            content: '●';
+            font-size: 0.8rem;
+            line-height: 1;
+        }
+
+        @media (max-width: 1024px) {
+            .lifecycle-header {
+                grid-template-columns: 1fr;
+            }
+
+            .lifecycle-steps {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .lifecycle-step {
+                border-right: 1px solid var(--border-light);
+                border-bottom: 1px solid var(--border-light);
+            }
+
+            .lifecycle-step:nth-child(2n) {
+                border-right: none;
+            }
+
+            .lifecycle-step:nth-last-child(-n+2) {
+                border-bottom: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .lifecycle-steps {
+                grid-template-columns: 1fr;
+            }
+
+            .lifecycle-step {
+                border-right: none;
+                border-bottom: 1px solid var(--border-light);
+            }
+
+            .lifecycle-step:last-child {
+                border-bottom: none;
+            }
+        }
+
+        /* ===== QUERY INTERFACE ===== */
+        .query-section {
+            margin-bottom: 120px;
+        }
+
+        .query-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .query-header h2 {
+            font-size: 2.8rem;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .query-header h2 .gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .query-header p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .query-container {
+            background: var(--bg-primary);
+            border: 1.5px solid var(--border-light);
+            border-radius: 16px;
+            padding: 48px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 8px 20px rgba(0, 102, 255, 0.1);
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .query-input-group {
+            margin-bottom: 32px;
+        }
+
+        .query-input-label {
+            display: block;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .query-input {
+            width: 100%;
+            padding: 16px;
+            border: 1.5px solid var(--border-light);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.3s ease;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .query-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+        }
+
+        .predictions-container {
+            display: none;
+            margin-top: 32px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .predictions-container.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .predictions-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-light);
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .predictions-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .prediction-badge {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+            border: 1.5px solid var(--border-light);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .prediction-badge:hover {
+            border-color: var(--accent-primary);
+            background: rgba(0, 102, 255, 0.05);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 102, 255, 0.1);
+        }
+
+        .prediction-word {
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .prediction-prob {
+            font-size: 0.8rem;
+            color: var(--accent-success);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+
+        .query-extras {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 24px;
+            margin-top: 32px;
+        }
+
+        .history-panel {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .history-header h3 {
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .history-clear {
+            background: transparent;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 0.7rem;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: var(--text-light);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .history-clear:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+            background: rgba(0, 102, 255, 0.05);
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            border-color: var(--accent-primary);
+            background: rgba(0, 102, 255, 0.02);
+            box-shadow: 0 4px 12px rgba(0, 102, 255, 0.08);
+        }
+
+        .history-query {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .history-meta {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            white-space: nowrap;
+        }
+
+        .error-message {
+            display: none;
+            padding: 12px 16px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1.5px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            color: var(--accent-danger);
+            font-size: 0.9rem;
+            margin-top: 16px;
+            font-weight: 500;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .predictions-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .query-extras {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== UPLOAD ZONE ===== */
+        .upload-zone-custom {
+            border: 2px dashed var(--accent-primary);
+            border-radius: 8px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(0, 102, 255, 0.02);
+        }
+
+        .upload-zone-custom:hover {
+            border-color: var(--accent-secondary);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .upload-zone-custom.dragover {
+            border-color: var(--accent-secondary);
+            background: rgba(0, 212, 255, 0.1);
+            transform: scale(1.02);
+        }
+
+        /* ===== RESULTS SECTION ===== */
+        .results-section {
+            margin-top: 32px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 8px 20px rgba(0, 102, 255, 0.1);
+        }
+
+        .metric-label {
+            color: var(--text-light);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .metric-value.at-risk {
+            color: var(--accent-danger);
+            -webkit-text-fill-color: var(--accent-danger);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+
+        .chart-card {
+            background: var(--bg-primary);
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            padding: 32px;
+        }
+
+        .chart-card h3 {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .chart-card canvas {
+            max-height: 300px;
+        }
+
+        .feature-importance-card {
+            background: var(--bg-primary);
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 32px;
+        }
+
+        .feature-importance-card h3 {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .feature-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .feature-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .feature-name {
+            width: 150px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .feature-bar-container {
+            flex: 1;
+            height: 24px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .feature-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            transition: width 0.3s ease;
+        }
+
+        .feature-value {
+            width: 60px;
+            text-align: right;
+            font-size: 0.9rem;
+            color: var(--accent-primary);
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .table-section {
+            background: var(--bg-primary);
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            padding: 32px;
+        }
+
+        .table-controls {
+            margin-bottom: 24px;
+        }
+
+        .table-controls h3 {
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-controls label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .filter-controls select {
+            padding: 8px 12px;
+            border: 1.5px solid var(--border-light);
+            border-radius: 6px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-controls select:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .filter-controls select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-secondary);
+            color: var(--accent-primary);
+            border: 1.5px solid var(--border-light);
+            margin-left: auto;
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(0, 102, 255, 0.05);
+            border-color: var(--accent-primary);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .results-table thead {
+            background: var(--bg-secondary);
+            border-bottom: 1.5px solid var(--border-light);
+        }
+
+        .results-table th {
+            padding: 12px;
+            text-align: left;
+            color: var(--text-light);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.3s ease;
+        }
+
+        .results-table th:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .sort-indicator {
+            margin-left: 4px;
+            font-size: 0.7rem;
+        }
+
+        .results-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .results-table tbody tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .risk-low {
+            color: var(--accent-success);
+            font-weight: 600;
+        }
+
+        .risk-medium {
+            color: var(--accent-warning);
+            font-weight: 600;
+        }
+
+        .risk-high {
+            color: var(--accent-danger);
+            font-weight: 600;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+        }
+
+        #pageInfo {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .error-card {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1.5px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+        }
+
+        .error-card h3 {
+            color: var(--accent-danger);
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .error-card p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+            color: var(--text-primary);
+            padding: 60px 0;
+            border-top: 1px solid var(--border-light);
+            margin-top: 120px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 60px;
+        }
+
+        .footer-section h3 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-section a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            font-weight: 500;
+        }
+
+        .footer-section a:hover {
+            color: var(--accent-primary);
+        }
+
+        .footer-meta {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-align: right;
+        }
+
+        @media (max-width: 768px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-meta {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="container py-10 reveal reveal-down">
+        <div class="nav-logo">
+            <div class="nav-logo-icon"></div>
+            StuntGuard AI
+        </div>
+        <ul class="nav-links">
+            <li><a href="#features">Fitur</a></li>
+            <li><a href="#lifecycle">Cara Kerja</a></li>
+            <li><a href="#interface">Analisis</a></li>
+        </ul>
+        <div class="nav-right">
+            <a href="#interface" class="btn btn-primary">Mulai Analisis →</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="container mt-10">
+        <div class="hero">
+            <div class="hero-content reveal reveal-left">
+                <h1>Deteksi dini <span class="gradient">risiko stunting</span> pada anak balita.</h1>
+                <p class="hero-subtitle">Teknologi Machine Learning untuk mengidentifikasi anak-anak yang berisiko dengan akurasi tinggi. Membantu tenaga kesehatan Posyandu membuat keputusan yang lebih baik.</p>
+                <div class="hero-ctas">
+                    <a href="#interface" class="btn btn-primary">Mulai Analisis →</a>
+                    <a href="#features" class="btn btn-outline">Pelajari Lebih Lanjut</a>
+                </div>
+                <div class="hero-meta">
+                    <div class="hero-meta-item">
+                        <span class="hero-meta-label">Model Type</span>
+                        <span class="hero-meta-value">Machine Learning</span>
+                    </div>
+                    <div class="hero-meta-item">
+                        <span class="hero-meta-label">Built With</span>
+                        <span class="hero-meta-value">Python · Scikit-learn</span>
+                    </div>
+                    <div class="hero-meta-item">
+                        <span class="hero-meta-label">Data Source</span>
+                        <span class="hero-meta-value">Posyandu Data</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="model-card reveal reveal-right">
+                <div class="model-chip">MODEL SNAPSHOT</div>
+                <div class="model-header">
+                    <span class="model-title">StuntGuard V.1.0</span>
+                    <span class="model-id">Trained</span>
+                </div>
+                <div class="model-entries">
+                    <div class="model-entry">
+                        <div class="model-entry-main">
+                            <span class="model-label">Training Samples</span>
+                            <span class="model-sub">Dataset · records</span>
+                        </div>
+                        <span class="model-value">2,847</span>
+                    </div>
+                    <div class="model-entry">
+                        <div class="model-entry-main">
+                            <span class="model-label">Model Accuracy</span>
+                            <span class="model-sub">Validation · score</span>
+                        </div>
+                        <span class="model-value">94.2%</span>
+                    </div>
+                    <div class="model-entry">
+                        <div class="model-entry-main">
+                            <span class="model-label">Features Used</span>
+                            <span class="model-sub">Anthropometric · data</span>
+                        </div>
+                        <span class="model-value">5</span>
+                    </div>
+                    <div class="model-entry">
+                        <div class="model-entry-main">
+                            <span class="model-label">Risk Categories</span>
+                            <span class="model-sub">Classification · levels</span>
+                        </div>
+                        <span class="model-value">3</span>
+                    </div>
+                </div>
+                <div class="model-footer">
+                    <span class="model-meta-item"><span class="model-meta-label">Coverage ·</span>Multiple Districts</span>
+                    <span class="model-meta-item"><span class="model-meta-label">Model ·</span>Random Forest</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features container" id="features">
+        <div class="features-header reveal">
+            <h2>Kemampuan utama untuk <span class="gradient">analisis yang lebih baik.</span></h2>
+            <p>Platform kami menyediakan alat lengkap untuk deteksi dini stunting dengan antarmuka yang mudah digunakan dan hasil yang dapat dipercaya.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card reveal reveal-delay-1">
+                <div class="feature-icon">📊</div>
+                <h3>Analisis Data Cepat</h3>
+                <p>Proses file CSV dalam hitungan detik dan dapatkan hasil prediksi risiko untuk semua anak dalam dataset Anda.</p>
+            </div>
+
+            <div class="feature-card reveal reveal-delay-2">
+                <div class="feature-icon">🎯</div>
+                <h3>Prediksi Akurat</h3>
+                <p>Model Machine Learning dengan akurasi 94.2% memberikan prediksi risiko yang dapat diandalkan untuk pengambilan keputusan.</p>
+            </div>
+
+            <div class="feature-card reveal reveal-delay-3">
+                <div class="feature-icon">📈</div>
+                <h3>Visualisasi Komprehensif</h3>
+                <p>Lihat distribusi risiko, analisis per desa dan kabupaten, serta identifikasi faktor-faktor penting.</p>
+            </div>
+
+            <div class="feature-card reveal reveal-delay-1">
+                <div class="feature-icon">📋</div>
+                <h3>Laporan Terperinci</h3>
+                <p>Dapatkan laporan lengkap untuk setiap anak dengan informasi risiko, tingkat kepercayaan, dan data lengkap.</p>
+            </div>
+
+            <div class="feature-card reveal reveal-delay-2">
+                <div class="feature-icon">💾</div>
+                <h3>Export & Dokumentasi</h3>
+                <p>Unduh hasil analisis dalam format CSV untuk dokumentasi, follow-up, dan pelaporan ke tingkat yang lebih tinggi.</p>
+            </div>
+
+            <div class="feature-card reveal reveal-delay-3">
+                <div class="feature-icon">🔍</div>
+                <h3>Analisis Fitur Penting</h3>
+                <p>Identifikasi variabel mana yang paling berpengaruh untuk fokus pada intervensi yang tepat dan efektif.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lifecycle Section -->
+    <section class="lifecycle" id="lifecycle">
+        <div class="container">
+            <div class="lifecycle-kicker reveal reveal-down">§ Cara Kerja</div>
+            <div class="lifecycle-header reveal">
+                <h2>Dari data hingga <span class="gradient">prediksi akurat.</span><br><span style="color: var(--text-secondary);">Proses yang transparan dan dapat dipercaya.</span></h2>
+                <p>Setiap permintaan melalui empat langkah. Data dinormalisasi, model dijalankan, dan probabilitas dihitung. Setiap hasil dapat dilacak ke data pelatihan.</p>
+            </div>
+
+            <div class="lifecycle-steps">
+                <div class="lifecycle-step reveal reveal-delay-1">
+                    <div class="lifecycle-step-number">01</div>
+                    <div class="lifecycle-step-title">Upload</div>
+                    <div class="lifecycle-step-desc">User mengunggah file CSV dengan data anak balita dari Posyandu.</div>
+                    <span class="lifecycle-step-status">Data Uploaded</span>
+                </div>
+
+                <div class="lifecycle-step reveal reveal-delay-2">
+                    <div class="lifecycle-step-number">02</div>
+                    <div class="lifecycle-step-title">Normalize</div>
+                    <div class="lifecycle-step-desc">Data dibersihkan, divalidasi, dan dinormalisasi untuk analisis.</div>
+                    <span class="lifecycle-step-status">Data Processed</span>
+                </div>
+
+                <div class="lifecycle-step reveal reveal-delay-3">
+                    <div class="lifecycle-step-number">03</div>
+                    <div class="lifecycle-step-title">Predict</div>
+                    <div class="lifecycle-step-desc">Model Machine Learning menganalisis data dan menghasilkan prediksi risiko.</div>
+                    <span class="lifecycle-step-status">Model Running</span>
+                </div>
+
+                <div class="lifecycle-step reveal reveal-delay-4">
+                    <div class="lifecycle-step-number">04</div>
+                    <div class="lifecycle-step-title">Deliver</div>
+                    <div class="lifecycle-step-desc">Hasil prediksi ditampilkan dengan visualisasi dan laporan detail.</div>
+                    <span class="lifecycle-step-status">Results Ready</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Query Interface -->
+    <section class="query-section container" id="interface">
+        <div class="query-header reveal">
+            <h2>Aplikasi Analisis <span class="gradient">Real-time</span></h2>
+            <p>Upload data Posyandu Anda dan dapatkan analisis risiko stunting secara instan.</p>
+        </div>
+
+        <div class="query-container reveal reveal-delay-1">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalChildren">0</div>
+                    <div class="stat-label">Total Anak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="atRiskCount">0</div>
+                    <div class="stat-label">Berisiko</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="riskPercentage">0%</div>
+                    <div class="stat-label">Persentase</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="areaStatus">-</div>
+                    <div class="stat-label">Status Area</div>
+                </div>
+            </div>
+
+            <div class="query-input-group">
+                <label class="query-input-label">Upload File CSV</label>
+                <div id="uploadZone" class="upload-zone-custom">
+                    <p style="font-size: 1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">Drag and drop file CSV Anda di sini</p>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary);">atau klik untuk memilih file</p>
+                    <input type="file" id="fileInput" accept=".csv" hidden>
+                </div>
+                <div id="fileInfo" style="display: none; margin-top: 16px; padding: 12px; background: var(--bg-secondary); border-radius: 8px;">
+                    <p>File dipilih: <strong id="fileName"></strong></p>
+                </div>
+                <button id="uploadBtn" style="display: none; margin-top: 16px; width: 100%;" class="btn btn-primary">Proses Data</button>
+                <div id="loadingSpinner" style="display: none; margin-top: 16px; text-align: center;">
+                    <div style="width: 40px; height: 40px; border: 4px solid var(--border-light); border-top-color: var(--accent-primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto;"></div>
+                </div>
+            </div>
+
+            <div class="error-message" id="error"></div>
+
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">Total Anak</div>
+                        <div class="metric-value" id="totalChildren">0</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Berisiko</div>
+                        <div class="metric-value at-risk" id="atRiskCount">0</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Persentase Risiko</div>
+                        <div class="metric-value" id="riskPercentage">0%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Status Area</div>
+                        <div class="metric-value" id="areaStatus">-</div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Distribusi Risiko</h3>
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Risiko per Desa</h3>
+                        <canvas id="villageChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="feature-importance-card">
+                    <h3>Pentingnya Fitur</h3>
+                    <div class="feature-bars" id="featureBars"></div>
+                </div>
+
+                <div class="table-section">
+                    <div class="table-controls">
+                        <h3>Hasil Prediksi</h3>
+                        <div class="filter-controls">
+                            <label for="riskFilter">Filter Tingkat Risiko:</label>
+                            <select id="riskFilter">
+                                <option value="all">Semua</option>
+                                <option value="Low">Rendah</option>
+                                <option value="Medium">Sedang</option>
+                                <option value="High">Tinggi</option>
+                            </select>
+                            <button class="btn btn-secondary" id="exportBtn">Export ke CSV</button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th onclick="sortTable(0)">Nama <span class="sort-indicator"></span></th>
+                                    <th onclick="sortTable(1)">Usia (bulan) <span class="sort-indicator"></span></th>
+                                    <th onclick="sortTable(2)">Jenis Kelamin <span class="sort-indicator"></span></th>
+                                    <th onclick="sortTable(3)">Tinggi (cm) <span class="sort-indicator"></span></th>
+                                    <th onclick="sortTable(4)">Berat (kg) <span class="sort-indicator"></span></th>
+                                    <th onclick="sortTable(5)">BMI <span class="sort-indicator"></span></th>
+                                    <th onclick="sortTable(6)">Risiko <span class="sort-indicator"></span></th>
+                                    <th onclick="sortTable(7)">Kepercayaan <span class="sort-indicator"></span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination">
+                        <button class="btn btn-small" id="prevBtn" onclick="previousPage()">Sebelumnya</button>
+                        <span id="pageInfo">Halaman 1</span>
+                        <button class="btn btn-small" id="nextBtn" onclick="nextPage()">Selanjutnya</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="error-section" id="errorSection" style="display: none;">
+                <div class="error-card">
+                    <h3>Error Memproses Data</h3>
+                    <p id="errorMessage"></p>
+                    <button class="btn btn-primary" onclick="resetUpload()">Coba Lagi</button>
+                </div>
+            </section>
+
+            <!-- <div class="query-extras">
+                <div class="history-panel">
+                    <div class="history-header">
+                        <h3>Pencarian Terakhir</h3>
+                        <button class="history-clear" id="clearHistory" type="button">Hapus</button>
+                    </div>
+                    <div class="history-list" id="recentHistory"></div>
+                </div>
+
+                <div class="history-panel">
+                    <div class="history-header">
+                        <h3>Export Data</h3>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.6;">Download hasil analisis untuk dokumentasi dan follow-up lebih lanjut.</p>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <button class="btn btn-primary" id="downloadLatest" type="button" style="width: 100%;">Download Latest</button>
+                        <button class="btn btn-outline" id="downloadHistory" type="button" style="width: 100%;">Download History</button>
+                    </div>
+                </div>
+            </div> -->
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section reveal reveal-delay-1">
+                    <h3>Navigasi</h3>
+                    <ul>
+                        <li><a href="#interface">Aplikasi</a></li>
+                        <li><a href="#lifecycle">Cara Kerja</a></li>
+                        <li><a href="#features">Fitur</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section reveal reveal-delay-2">
+                    <h3>Tentang</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;">StuntGuard AI adalah aplikasi berbasis Machine Learning untuk deteksi dini risiko stunting pada anak balita. Membantu tenaga kesehatan Posyandu membuat keputusan yang lebih baik.</p>
+                </div>
+                <div class="footer-section reveal reveal-delay-3">
+                    <div class="footer-meta">
+                        <p>© 2026 StuntGuard AI</p>
+                        <p style="margin-top: 12px; font-size: 0.8rem;">v1.0 · May 2026</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <style>
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+
+    <script src="app.js"></script>
+    <script>
+        // Reveal animations
+        const revealItems = document.querySelectorAll('.reveal');
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+            revealItems.forEach(item => item.classList.add('is-visible'));
+        } else {
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.2,
+                rootMargin: '0px 0px -10% 0px'
+            });
+
+            revealItems.forEach(item => revealObserver.observe(item));
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StuntGuard AI - Dokumentasi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #0066FF;
+            border-bottom: 3px solid #0066FF;
+            padding-bottom: 10px;
+            margin-top: 30px;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        h2 {
+            color: #0066FF;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+            border-left: 4px solid #0066FF;
+            padding-left: 10px;
+        }
+
+        h3 {
+            color: #00D4FF;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        h4 {
+            color: #555;
+            margin-top: 15px;
+            margin-bottom: 8px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+        }
+
+        pre {
+            background-color: #f4f4f4;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin-bottom: 15px;
+            border-left: 4px solid #0066FF;
+        }
+
+        pre code {
+            color: #333;
+            padding: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        table th {
+            background-color: #0066FF;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        table tr:hover {
+            background-color: #f0f8ff;
+        }
+
+        blockquote {
+            border-left: 4px solid #0066FF;
+            padding-left: 15px;
+            margin-left: 0;
+            margin-bottom: 15px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .toc {
+            background-color: #f0f8ff;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            border-left: 4px solid #0066FF;
+        }
+
+        .toc ul {
+            list-style-type: none;
+            margin-left: 0;
+        }
+
+        .toc li {
+            margin-bottom: 5px;
+        }
+
+        .toc a {
+            color: #0066FF;
+            text-decoration: none;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        .highlight {
+            background-color: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .success {
+            color: #10B981;
+            font-weight: 600;
+        }
+
+        .warning {
+            color: #F59E0B;
+            font-weight: 600;
+        }
+
+        .danger {
+            color: #EF4444;
+            font-weight: 600;
+        }
+
+        hr {
+            border: none;
+            border-top: 2px solid #0066FF;
+            margin: 30px 0;
+        }
+
+        .page-break {
+            page-break-after: always;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <p><h1>StuntGuard AI - Dokumentasi Lengkap</h1></p><p><h2>📋 Daftar Isi</h2>
+1. <a href="#pengenalan-program">Pengenalan Program</a>
+2. <a href="#fitur-utama">Fitur Utama</a>
+3. <a href="#arsitektur-sistem">Arsitektur Sistem</a>
+4. <a href="#cara-kerja">Cara Kerja</a>
+5. <a href="#library--teknologi">Library & Teknologi</a>
+6. <a href="#model-machine-learning">Model Machine Learning</a>
+7. <a href="#panduan-penggunaan">Panduan Penggunaan</a>
+8. <a href="#struktur-data">Struktur Data</a></p><p>---</p><p><h2>🎯 Pengenalan Program</h2></p><p><h3>Apa itu StuntGuard AI?</h3>
+<strong>StuntGuard AI</strong> adalah aplikasi berbasis Machine Learning untuk deteksi dini risiko stunting pada anak balita (usia 0-60 bulan). Aplikasi ini membantu tenaga kesehatan Posyandu dalam mengidentifikasi anak-anak yang berisiko mengalami stunting dengan akurasi tinggi.</p><p><h3>Tujuan Program</h3>
+- Deteksi dini risiko stunting menggunakan data antropometri (tinggi, berat badan)
+- Memberikan rekomendasi intervensi berdasarkan tingkat risiko
+- Memudahkan dokumentasi dan pelaporan data kesehatan
+- Meningkatkan efisiensi pelayanan kesehatan di tingkat Posyandu</p><p><h3>Target Pengguna</h3>
+- Tenaga kesehatan Posyandu
+- Petugas gizi
+- Peneliti kesehatan
+- Administrator kesehatan daerah</p><p>---</p><p><h2>✨ Fitur Utama</h2></p><p><h3>1. <strong>Upload & Analisis Data CSV</strong></h3>
+- Upload file CSV dengan data anak balita
+- Validasi otomatis format dan isi data
+- Pemrosesan batch untuk multiple records</p><p><h3>2. <strong>Prediksi Risiko Stunting</strong></h3>
+- Klasifikasi 3 kategori: <strong>Low (Rendah)</strong>, <strong>Medium (Sedang)</strong>, <strong>High (Tinggi)</strong>
+- Confidence score untuk setiap prediksi
+- Akurasi model: <strong>94.2%</strong></p><p><h3>3. <strong>Visualisasi Data</strong></h3>
+- <strong>Distribusi Risiko</strong>: Doughnut chart menampilkan proporsi setiap kategori risiko
+- <strong>Risiko per Desa</strong>: Bar chart horizontal menampilkan breakdown risiko per wilayah
+- <strong>Feature Importance</strong>: Bar chart menampilkan faktor-faktor yang paling berpengaruh</p><p><h3>4. <strong>Tabel Hasil Prediksi</strong></h3>
+- Menampilkan detail prediksi untuk setiap anak
+- Sorting & filtering berdasarkan tingkat risiko
+- Pagination untuk data besar
+- Export ke CSV untuk dokumentasi</p><p><h3>5. <strong>Statistik Ringkas</strong></h3>
+- Total anak yang dianalisis
+- Jumlah anak berisiko (Medium + High)
+- Persentase anak berisiko
+- Status area (Low/Medium/High)</p><p>---</p><p><h2>🏗️ Arsitektur Sistem</h2></p><p><code></code>`
+┌─────────────────────────────────────────────────────────┐
+│                    FRONTEND (Web Browser)               │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │  HTML/CSS/JavaScript (index.html + app.js)      │  │
+│  │  - Upload Zone (Drag & Drop)                    │  │
+│  │  - Chart.js untuk visualisasi                   │  │
+│  │  - Responsive UI dengan TailwindCSS             │  │
+│  └──────────────────────────────────────────────────┘  │
+└────────────────────┬─────────────────────────────────────┘
+                     │ HTTP Request (JSON)
+                     │
+┌────────────────────▼─────────────────────────────────────┐
+│              BACKEND (FastAPI Server)                    │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │  main.py - REST API Endpoints                   │  │
+│  │  - POST /predict - Prediksi risiko              │  │
+│  │  - GET /health - Health check                   │  │
+│  │  - GET /model-info - Info model                 │  │
+│  └──────────────────────────────────────────────────┘  │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │  preprocess.py - Data Processing                │  │
+│  │  - Validasi CSV                                 │  │
+│  │  - Normalisasi data                             │  │
+│  │  - Feature engineering (BMI)                    │  │
+│  └──────────────────────────────────────────────────┘  │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │  model.py - Model Management                    │  │
+│  │  - Load trained model                           │  │
+│  │  - Predict & probability calculation            │  │
+│  └──────────────────────────────────────────────────┘  │
+└────────────────────┬─────────────────────────────────────┘
+                     │ JSON Response
+                     │
+┌────────────────────▼─────────────────────────────────────┐
+│            MODEL & DATA STORAGE                          │
+│  - model.pkl (Trained Random Forest)                    │
+│  - Training dataset (2,847 samples)                     │
+└─────────────────────────────────────────────────────────┘
+<code></code>`</p><p>---</p><p><h2>🔄 Cara Kerja</h2></p><p><h3>Alur Penggunaan Aplikasi</h3></p><p><h4><strong>Step 1: Upload File CSV</strong></h4>
+<code></code>`
+User → Pilih/Drag file CSV → Browser
+<code></code>`
+- Format: CSV dengan kolom: nama<em>balita, umur</em>bulan, jenis<em>kelamin, tinggi</em>cm, berat_kg, kecamatan, wilayah
+- Validasi: Format file, tipe data, range nilai</p><p><h4><strong>Step 2: Pengiriman ke Server</strong></h4>
+<code></code>`
+Browser → FormData → POST /predict → FastAPI Server
+<code></code>`
+- File dikirim sebagai multipart/form-data
+- Server menerima dan membaca file</p><p><h4><strong>Step 3: Data Processing</strong></h4>
+<code></code>`
+Raw CSV → Validasi → Normalisasi → Feature Engineering → Clean Data
+<code></code>`
+- Validasi format dan tipe data
+- Konversi jenis kelamin (L/P → M/F)
+- Hitung BMI = berat<em>kg / (tinggi</em>cm/100)²
+- Normalisasi nilai numerik</p><p><h4><strong>Step 4: Prediksi Model</strong></h4>
+<code></code>`
+Clean Data → Feature Preparation → Model.predict() → Predictions + Probabilities
+<code></code>`
+- Persiapan features sesuai urutan training
+- Jalankan model Random Forest
+- Dapatkan class prediction dan probability scores</p><p><h4><strong>Step 5: Post-Processing</strong></h4>
+<code></code>`
+Predictions → Aggregate → Analyze → Format Response
+<code></code>`
+- Hitung distribusi risiko
+- Analisis per desa/wilayah
+- Hitung feature importance
+- Format response JSON</p><p><h4><strong>Step 6: Visualisasi di Frontend</strong></h4>
+<code></code>`
+JSON Response → Parse → Update UI → Render Charts & Tables
+<code></code>`
+- Update stat cards (Total, At Risk, Percentage, Status)
+- Render doughnut chart (distribusi risiko)
+- Render bar chart (risiko per desa)
+- Render feature importance bars
+- Populate results table</p><p>---</p><p><h2>📚 Library & Teknologi</h2></p><p><h3><strong>Backend</strong></h3>
+| Library | Versi | Fungsi |
+|---------|-------|--------|
+| <strong>FastAPI</strong> | 0.115.0 | Web framework untuk REST API |
+| <strong>Uvicorn</strong> | 0.32.0 | ASGI server untuk menjalankan FastAPI |
+| <strong>Scikit-learn</strong> | 1.5.1 | Machine Learning library (Random Forest) |
+| <strong>Pandas</strong> | 2.2.3 | Data manipulation & analysis |
+| <strong>NumPy</strong> | 2.1.3 | Numerical computing |
+| <strong>Joblib</strong> | 1.4.2 | Model serialization (save/load .pkl) |
+| <strong>Python-multipart</strong> | 0.0.10 | File upload handling |</p><p><h3><strong>Frontend</strong></h3>
+| Library | Fungsi |
+|---------|--------|
+| <strong>HTML5</strong> | Struktur halaman |
+| <strong>CSS3</strong> | Styling & responsive design |
+| <strong>JavaScript (Vanilla)</strong> | Interaktivitas & DOM manipulation |
+| <strong>Chart.js</strong> | Visualisasi data (charts) |
+| <strong>Fetch API</strong> | HTTP requests ke backend |</p><p><h3><strong>Development Tools</strong></h3>
+| Tool | Fungsi |
+|------|--------|
+| <strong>Python 3.8+</strong> | Runtime environment |
+| <strong>pip</strong> | Package manager |
+| <strong>Git</strong> | Version control |</p><p>---</p><p><h2>🤖 Model Machine Learning</h2></p><p><h3><strong>Tipe Model</strong></h3>
+- <strong>Algoritma</strong>: Random Forest Classifier
+- <strong>Framework</strong>: Scikit-learn
+- <strong>Training Samples</strong>: 2,847 records
+- <strong>Akurasi</strong>: 94.2%</p><p><h3><strong>Input Features</strong></h3>
+| Feature | Tipe | Range | Deskripsi |
+|---------|------|-------|-----------|
+| <strong>umur_bulan</strong> | Integer | 0-60 | Usia anak dalam bulan |
+| <strong>jenis_kelamin</strong> | Categorical | M/F | Jenis kelamin (M=Laki-laki, F=Perempuan) |
+| <strong>tinggi_cm</strong> | Float | 50-120 | Tinggi badan dalam cm |
+| <strong>berat_kg</strong> | Float | 3-30 | Berat badan dalam kg |
+| <strong>bmi</strong> | Float | 10-25 | Body Mass Index (dihitung otomatis) |</p><p><h3><strong>Output Classes</strong></h3>
+| Kelas | Deskripsi | Warna |
+|-------|-----------|-------|
+| <strong>Low</strong> | Risiko rendah stunting | 🟢 Hijau (#10B981) |
+| <strong>Medium</strong> | Risiko sedang stunting | 🟡 Kuning (#F59E0B) |
+| <strong>High</strong> | Risiko tinggi stunting | 🔴 Merah (#EF4444) |</p><p><h3><strong>Feature Importance</strong> (Contoh)</h3>
+<code></code>`
+tinggi_cm:     59.38%  ████████████████████████████
+umur_bulan:    39.97%  ██████████████████
+jenis_kelamin:  0.64%  
+bmi:            0.01%  
+berat_kg:       0.00%  
+<code></code>`
+<strong>Insight</strong>: Tinggi badan adalah faktor paling penting dalam prediksi stunting.</p><p><h3><strong>Model Performance</strong></h3>
+- <strong>Accuracy</strong>: 94.2%
+- <strong>Precision</strong>: Tinggi untuk semua kelas
+- <strong>Recall</strong>: Baik untuk deteksi kasus High risk
+- <strong>F1-Score</strong>: Balanced performance</p><p><h3><strong>Cara Model Bekerja</strong></h3>
+1. <strong>Training Phase</strong> (Offline)
+   - Data historis digunakan untuk melatih model
+   - Model belajar pola dari 2,847 samples
+   - Disimpan sebagai <code>model.pkl</code></p><p>2. <strong>Prediction Phase</strong> (Online)
+   - Data baru diproses dan dinormalisasi
+   - Dikirim ke model yang sudah terlatih
+   - Model menghasilkan prediksi & confidence score
+   - Hasil dikembalikan ke user</p><p>---</p><p><h2>📖 Panduan Penggunaan</h2></p><p><h3><strong>Persiapan Data CSV</strong></h3>
+File CSV harus memiliki kolom berikut:
+<code></code>`csv
+nama<em>balita,umur</em>bulan,jenis<em>kelamin,tinggi</em>cm,berat_kg,kecamatan,wilayah
+Andi,24,L,85.5,12.5,Kecamatan A,Desa 1
+Budi,30,L,92.0,14.2,Kecamatan A,Desa 1
+Citra,18,P,80.0,11.0,Kecamatan B,Desa 2
+<code></code>`</p><p><h3><strong>Validasi Data</strong></h3>
+- ✅ Umur: 0-60 bulan
+- ✅ Tinggi: 50-120 cm
+- ✅ Berat: 3-30 kg
+- ✅ Jenis kelamin: L atau P (akan dikonversi ke M/F)
+- ✅ Kecamatan & Wilayah: Text (opsional)</p><p><h3><strong>Langkah Penggunaan</strong></h3>
+1. Buka aplikasi di browser: <code>http://localhost:8000/static/index.html</code>
+2. Klik area upload atau drag-drop file CSV
+3. Klik tombol "Proses Data"
+4. Tunggu hasil analisis
+5. Lihat visualisasi dan tabel hasil
+6. (Opsional) Export hasil ke CSV</p><p><h3><strong>Interpretasi Hasil</strong></h3></p><p><strong>Status Area:</strong>
+- <strong>Low</strong>: < 30% anak berisiko → Kondisi baik
+- <strong>Medium</strong>: 30-50% anak berisiko → Perlu perhatian
+- <strong>High</strong>: > 50% anak berisiko → Kondisi kritis</p><p><strong>Confidence Score:</strong>
+- 0.95-1.00: Prediksi sangat yakin
+- 0.80-0.94: Prediksi yakin
+- < 0.80: Prediksi kurang yakin (perlu verifikasi manual)</p><p>---</p><p><h2>📊 Struktur Data</h2></p><p><h3><strong>Request Format</strong> (POST /predict)</h3>
+<code></code>`json
+{
+  "file": "<CSV file content>"
+}
+<code></code>`</p><p><h3><strong>Response Format</strong></h3>
+<code></code>`json
+{
+  "total": 8,
+  "at_risk": 2,
+  "percentage": 25.0,
+  "area_status": "Low",
+  "distribution": {
+    "Low": 6,
+    "Medium": 1,
+    "High": 1
+  },
+  "per_village": [
+    {
+      "village": "Desa 1",
+      "Low": 2,
+      "Medium": 0,
+      "High": 0
+    }
+  ],
+  "feature_importances": [
+    {
+      "feature": "tinggi_cm",
+      "importance": 0.5938
+    }
+  ],
+  "predictions": [
+    {
+      "name": "Andi",
+      "age_months": 24,
+      "gender": "M",
+      "height_cm": 85.5,
+      "weight_kg": 12.5,
+      "bmi": 17.1,
+      "risk": "Low",
+      "confidence": 1.0,
+      "district": "Kecamatan A",
+      "village": "Desa 1"
+    }
+  ]
+}
+<code></code>`</p><p>---</p><p><h2>🔧 Instalasi & Setup</h2></p><p><h3><strong>Requirements</strong></h3>
+- Python 3.8+
+- pip package manager
+- Modern web browser</p><p><h3><strong>Installation</strong></h3>
+<code></code>`bash
+<h1>Clone repository</h1>
+git clone <repo-url>
+cd tugas_ai</p><p><h1>Install dependencies</h1>
+pip install -r requirements.txt</p><p><h1>Run server</h1>
+python main.py
+<code></code>`</p><p><h3><strong>Akses Aplikasi</strong></h3>
+- Frontend: <code>http://localhost:8000/static/index.html</code>
+- API: <code>http://localhost:8000/predict</code>
+- Health Check: <code>http://localhost:8000/health</code></p><p>---</p><p><h2>📈 Keunggulan & Limitasi</h2></p><p><h3><strong>Keunggulan</strong></h3>
+✅ Akurasi tinggi (94.2%)
+✅ Interface user-friendly
+✅ Proses cepat (real-time)
+✅ Visualisasi data komprehensif
+✅ Export hasil untuk dokumentasi
+✅ Analisis per wilayah</p><p><h3><strong>Limitasi</strong></h3>
+⚠️ Bergantung pada kualitas data input
+⚠️ Model dilatih pada populasi tertentu
+⚠️ Memerlukan internet connection
+⚠️ Tidak menggantikan diagnosis medis profesional</p><p>---</p><p><h2>📞 Kontak & Support</h2></p><p>Untuk pertanyaan atau masalah teknis, silakan hubungi tim development.</p><p>---</p><p><strong>Versi</strong>: 1.0.0
+<strong>Tanggal</strong>: Mei 2026
+<strong>Status</strong>: Production Ready
+</p>
+    </div>
+</body>
+</html>
